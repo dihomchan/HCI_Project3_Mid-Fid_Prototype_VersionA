@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyREDS Digital Twin — Guardhouse & Kiosk UI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ================= TOP NAVIGATION BAR (GUARD PC) ================= -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button class="nav-btn active" id="btn-home" onclick="switchView('guard-home')">
+        <span>⌂</span>
+        <span>GUARDHOUSE</span>
+      </button>
+
+      <button class="nav-btn nav-kiosk-switch" id="btn-to-kiosk" onclick="switchView('kiosk-view')">
+        <span>🖥</span>
+        <span>KIOSK UI</span>
+      </button>
+    </div>
+
+    <div class="topbar-center">
+      <span class="brand-title">MyREDS DIGITAL TWIN</span>
+      <span class="brand-sub">TAMAN MUZAFFAR HEIGHTS — GATEHOUSE TERMINAL</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="live-clock" id="live-clock">00:00:00</div>
+    </div>
+  </header>
+
+  <!-- ================= UNIFIED GUARDHOUSE PAGE (HOME + ALERTS + HISTORY) ================= -->
+  <main class="view-container active" id="guard-home">
+    <div class="a4-landscape-sheet">
+      <div class="sheet-header">
+        <div>
+          <h1>GUARDHOUSE CONTROL PANEL</h1>
+          <p class="subtitle">LIVE MULTI-GATE CCTV SURVEILLANCE, VERIFICATION QUEUE, ALERTS & VEHICLE HISTORY</p>
+        </div>
+
+        <!-- Gate Barrier Controls (Open Barrier A & Open Barrier B) -->
+        <div class="status-pills">
+          <button class="barrier-ctrl-btn" id="btn-barrier-a" onclick="toggleBarrier('A')">
+            🚧 <span id="barrier-a-text">OPEN BARRIER A (CLOSED)</span>
+          </button>
+          <button class="barrier-ctrl-btn" id="btn-barrier-b" onclick="toggleBarrier('B')">
+            🚧 <span id="barrier-b-text">OPEN BARRIER B (CLOSED)</span>
+          </button>
+          <span class="pill pill-alert" id="top-overstay-pill">OVERSTAY: 0</span>
+        </div>
+      </div>
+
+      <!-- SECTION: HOME (LEFT CCTV, RIGHT VERIFICATION QUEUE) -->
+      <div class="home-two-col">
+        <!-- LEFT SIDE: LIVE MULTI-GATE CCTV MONITOR -->
+        <section class="panel cctv-panel">
+          <div class="panel-header">
+            <h2>LIVE MULTI-GATE CCTV MONITOR</h2>
+            <span class="hint">4 LIVE CHANNELS</span>
+          </div>
+
+          <div class="cctv-grid">
+            <!-- CAM 1 -->
+            <div class="cctv-card">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 01: ENTRY</span>
+              </div>
+              <img class="cctv-video" src="CAM1.png" alt="CAM 01" />
+              <div class="cctv-overlay-bottom">
+                <span>ANPR: <strong>JPP 3473</strong> [E-HAILING]</span>
+                <span>LIVE</span>
+              </div>
+            </div>
+
+            <!-- CAM 2 -->
+            <div class="cctv-card">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 02: RESIDENT</span>
+              </div>
+              <img class="cctv-video" src="https://www.omnitecgroup.com/assets/img/How-the-ANPR-System-Works-in-Car-Parking.png" alt="CAM 02" />
+              <div class="cctv-overlay-bottom">
+                <span>ANPR: <strong>VBN 4012</strong> [RESIDENT]</span>
+                <span>LIVE</span>
+              </div>
+            </div>
+
+            <!-- CAM 3 -->
+            <div class="cctv-card">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 03: OVERVIEW</span>
+              </div>
+              <img class="cctv-video" src="Kiosk View.jpeg" alt="CAM 03" />
+              <div class="cctv-overlay-bottom">
+                <span>KIOSK</span>
+                <span>LIVE</span>
+              </div>
+            </div>
+
+            <!-- CAM 4 -->
+            <div class="cctv-card">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 04: KIOSK BAY</span>
+              </div>
+              <img class="cctv-video" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6wQSqESaP-6U4sffwjHSiW9Jqine3GmXkPt38Pwg-vQ&s=10" alt="CAM 04" />
+              <div class="cctv-overlay-bottom">
+                <span>LIVE</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT SIDE: VEHICLE VERIFICATION QUEUE (EDITABLE PLATE, CATEGORY, UNIT) + QUICK ENTRY -->
+        <section class="panel queue-panel">
+          <div class="panel-header">
+            <h2>VEHICLE VERIFICATION QUEUE</h2>
+            <span class="badge">EDITABLE BEFORE APPROVE</span>
+          </div>
+
+          <!-- Editable Verification Queue List -->
+          <div id="verification-queue-list" class="verification-queue-list">
+            <!-- Populated & editable via JS -->
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Manual Guard PC Entry Form -->
+          <div class="manual-entry-box">
+            <h3>+ MANUAL GUARD PC RECORD (VISITOR / RIDER)</h3>
+            <form id="manual-verify-form" class="compact-form" onsubmit="handleManualVerify(event)">
+              <div class="compact-row">
+                <input type="text" id="pc-plate" placeholder="Plate No. (e.g. JUV 8821)" required />
+                <input type="text" id="pc-category" placeholder="Category (e.g. Delivery Rider)" required />
+              </div>
+              <div class="compact-row">
+                <input type="text" id="pc-unit" placeholder="Destination Unit (e.g. No. 18, MH3)" required />
+                <input type="text" id="pc-visitor-info" placeholder="Visitor Name / IC Last 4" />
+              </div>
+              <button type="submit" class="btn-primary">RECORD & VERIFY ENTRY</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <!-- SECTION: ALERTS & RESIDENT MESSAGES (INLINE ON SAME PAGE) -->
+      <section class="panel alerts-panel">
+        <div class="panel-header">
+          <h2>ALERTS & RESIDENT MESSAGES</h2>
+          <span class="badge" id="alerts-count-badge">TOTAL: 0</span>
+        </div>
+
+        <div class="alerts-two-col">
+          <!-- Overstay Alert (> 30 mins) -->
+          <div class="notif-section">
+            <div class="notif-sec-title">
+              <span>⚠ NON-RESIDENT OVERSTAY (&gt;30 MINS)</span>
+              <button class="btn-mini" onclick="simulateOverstayAlert()">+ TEST</button>
+            </div>
+            <div id="overstay-list" class="notif-list"></div>
+          </div>
+
+          <!-- Resident Messages -->
+          <div class="notif-section">
+            <div class="notif-sec-title">
+              <span>✉ RESIDENT MESSAGES TO GUARD PC</span>
+              <button class="btn-mini" onclick="simulateResidentMessage()">+ SIM</button>
+            </div>
+            <div id="resident-msg-list" class="notif-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: VEHICLE ENTRY & EXIT HISTORY (INLINE ON SAME PAGE, NO FILTERS) -->
+      <section class="panel history-panel">
+        <div class="panel-header">
+          <h2>VEHICLE ENTRY & EXIT HISTORY</h2>
+          <span class="badge" id="history-count-badge">RECORDS: 0</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="minimal-table">
+            <thead>
+              <tr>
+                <th>LOG ID</th>
+                <th>PLATE NO.</th>
+                <th>CATEGORY</th>
+                <th>UNIT / INFO</th>
+                <th>ENTRY TIME</th>
+                <th>EXIT TIME</th>
+                <th>DURATION</th>
+                <th>STATUS</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= KIOSK VIEW: MALAYSIA STANDARD OUTDOOR KIOSK UI (PORTRAIT BOUNDARY) ================= -->
+  <main class="view-container kiosk-outer-bg" id="kiosk-view">
+    <div class="my-kiosk-hardware-boundary">
+      <div class="kiosk-bezel-top">
+        <span>MY-KIOSK-24P • OUTDOOR TOUCH TERMINAL</span>
+        <div class="kiosk-bezel-controls">
+          <button class="btn-kiosk-return" onclick="switchView('guard-home')">⇄ GUARD PC</button>
+        </div>
+      </div>
+
+      <div class="kiosk-screen">
+        <div class="kiosk-screen-header">
+          <span class="kiosk-tag">MyREDS GATE ACCESS</span>
+          <h2>WELCOME TO TAMAN MUZAFFAR HEIGHTS</h2>
+          <p>Self-Service Registration for Riders, E-Hailing & Visitors</p>
+        </div>
+
+        <form id="kiosk-form" class="kiosk-form" onsubmit="handleKioskSubmit(event)">
+          <!-- Category Text Box -->
+          <div class="kiosk-step-block">
+            <label class="kiosk-step-label" for="kiosk-category">ENTER RIDER / VISITOR CATEGORY</label>
+            <input type="text" id="kiosk-category" class="kiosk-big-input" placeholder="e.g. Delivery Rider, E-Hailing, Visitor" required />
+          </div>
+
+          <!-- Plate Number -->
+          <div class="kiosk-step-block">
+            <label class="kiosk-step-label" for="kiosk-plate">ENTER VEHICLE PLATE NUMBER</label>
+            <input type="text" id="kiosk-plate" class="kiosk-big-input" placeholder="e.g. JUV 8821" required />
+          </div>
+
+          <!-- Destination Unit -->
+          <div class="kiosk-step-block">
+            <label class="kiosk-step-label" for="kiosk-unit">ENTER DESTINATION HOUSE / UNIT NO.</label>
+            <input type="text" id="kiosk-unit" class="kiosk-big-input" placeholder="e.g. No. 18, Jalan MH 3" required />
+          </div>
+
+          <button type="submit" class="kiosk-submit-btn">VERIFY & REQUEST ENTRY</button>
+        </form>
+
+        <div id="kiosk-feedback" class="kiosk-feedback hidden"></div>
+
+        <div class="kiosk-footer-rule">
+          ⚠ Maximum non-resident stay is 30 minutes. Overstay triggers guardhouse alert.
+        </div>
+      </div>
+
+      <div class="kiosk-bezel-bottom">
+        <span>[ ANPR CAMERA SENSOR ]</span>
+        <span>[ INTERCOM ]</span>
+        <span>[ QR / MYKAD READER ]</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= CCTV IMAGE ZOOM MODAL ================= -->
+  <div id="cctv-modal" class="cctv-modal hidden" onclick="closeCctvModal(event)">
+    <div class="cctv-modal-bar">
+      <span id="cctv-modal-title">CAM VIEW</span>
+      <span>Scroll wheel to zoom at cursor • Click outside or press ESC to close</span>
+      <button class="btn-mini" onclick="closeCctvModal()">✕ CLOSE</button>
+    </div>
+    <div class="cctv-modal-viewport" id="cctv-modal-viewport">
+      <img id="cctv-modal-img" src="" alt="Enlarged CCTV" />
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
