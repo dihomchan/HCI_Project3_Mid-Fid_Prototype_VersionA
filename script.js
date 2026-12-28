@@ -513,60 +513,60 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  const modalImg = document.getElementById("cctv-modal-img");
-  const viewport = document.getElementById("cctv-modal-viewport");
+  // const modalImg = document.getElementById("cctv-modal-img");
+  // const viewport = document.getElementById("cctv-modal-viewport");
 
-  if (viewport && modalImg) {
-    // Scroll wheel zoom at mouse pointer position
-    viewport.addEventListener("wheel", (e) => {
-      e.preventDefault();
+  // if (viewport && modalImg) {
+  //   // Scroll wheel zoom at mouse pointer position
+  //   viewport.addEventListener("wheel", (e) => {
+  //     e.preventDefault();
 
-      const rect = modalImg.getBoundingClientRect();
-      const offsetX = e.clientX - (rect.left + rect.width / 2);
-      const offsetY = e.clientY - (rect.top + rect.height / 2);
+  //     const rect = modalImg.getBoundingClientRect();
+  //     const offsetX = e.clientX - (rect.left + rect.width / 2);
+  //     const offsetY = e.clientY - (rect.top + rect.height / 2);
 
-      const prevScale = zoomScale;
-      const delta = e.deltaY < 0 ? 0.25 : -0.25;
-      zoomScale = Math.min(Math.max(1, zoomScale + delta), 5);
+  //     const prevScale = zoomScale;
+  //     const delta = e.deltaY < 0 ? 0.25 : -0.25;
+  //     zoomScale = Math.min(Math.max(1, zoomScale + delta), 5);
 
-      if (zoomScale === 1) {
-        panX = 0;
-        panY = 0;
-      } else if (zoomScale !== prevScale) {
-        const scaleRatio = zoomScale / prevScale;
-        panX -= offsetX * (scaleRatio - 1);
-        panY -= offsetY * (scaleRatio - 1);
-      }
+  //     if (zoomScale === 1) {
+  //       panX = 0;
+  //       panY = 0;
+  //     } else if (zoomScale !== prevScale) {
+  //       const scaleRatio = zoomScale / prevScale;
+  //       panX -= offsetX * (scaleRatio - 1);
+  //       panY -= offsetY * (scaleRatio - 1);
+  //     }
 
-      modalImg.style.transformOrigin = "center center";
-      updateModalTransform(modalImg);
-    }, { passive: false });
+  //     modalImg.style.transformOrigin = "center center";
+  //     updateModalTransform(modalImg);
+  //   }, { passive: false });
 
-    // Left-click drag to move image
-    modalImg.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return; // left click only
-      e.preventDefault();
-      isDragging = true;
-      dragStartX = e.clientX - panX;
-      dragStartY = e.clientY - panY;
-      modalImg.style.transition = "none";
-      viewport.style.cursor = "grabbing";
-    });
+  //   // Left-click drag to move image
+  //   modalImg.addEventListener("mousedown", (e) => {
+  //     if (e.button !== 0) return; // left click only
+  //     e.preventDefault();
+  //     isDragging = true;
+  //     dragStartX = e.clientX - panX;
+  //     dragStartY = e.clientY - panY;
+  //     modalImg.style.transition = "none";
+  //     viewport.style.cursor = "grabbing";
+  //   });
 
-    window.addEventListener("mousemove", (e) => {
-      if (!isDragging) return;
-      panX = e.clientX - dragStartX;
-      panY = e.clientY - dragStartY;
-      updateModalTransform(modalImg);
-    });
+  //   window.addEventListener("mousemove", (e) => {
+  //     if (!isDragging) return;
+  //     panX = e.clientX - dragStartX;
+  //     panY = e.clientY - dragStartY;
+  //     updateModalTransform(modalImg);
+  //   });
 
-    window.addEventListener("mouseup", () => {
-      if (!isDragging) return;
-      isDragging = false;
-      modalImg.style.transition = "transform 0.08s ease-out";
-      viewport.style.cursor = "grab";
-    });
-  }
+  //   window.addEventListener("mouseup", () => {
+  //     if (!isDragging) return;
+  //     isDragging = false;
+  //     modalImg.style.transition = "transform 0.08s ease-out";
+  //     viewport.style.cursor = "grab";
+  //   });
+  // }
 
   // Close with Escape key
   document.addEventListener("keydown", (e) => {
